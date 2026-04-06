@@ -4,13 +4,14 @@ import { ArrowLeft, ArrowRight, User, MapPin, Users, BedDouble, CreditCard, Chec
 import toast from 'react-hot-toast';
 import { INDIAN_STATES, ODISHA_DISTRICTS, COUNTRIES, PAYMENT_METHODS } from '../data/locations';
 import PhotoCapture from '../components/ui/PhotoCapture';
+import { BilingualInline, BilingualLabel, BilingualText } from '../components/ui/BilingualText';
 
 const STEPS = [
-  { id: 1, label: 'Basic', icon: User },
-  { id: 2, label: 'Address', icon: MapPin },
-  { id: 3, label: 'Guests', icon: Users },
-  { id: 4, label: 'Room', icon: BedDouble },
-  { id: 5, label: 'Payment', icon: CreditCard },
+  { id: 1, label: 'Basic / ମୂଳ', icon: User },
+  { id: 2, label: 'Address / ଠିକଣା', icon: MapPin },
+  { id: 3, label: 'Guests / ଅତିଥି', icon: Users },
+  { id: 4, label: 'Room / କକ୍ଷ', icon: BedDouble },
+  { id: 5, label: 'Payment / ଦେୟ', icon: CreditCard },
 ];
 
 const mockRooms = [
@@ -212,7 +213,13 @@ export default function NewBookingPage() {
         <button onClick={() => step > 1 ? setStep(step - 1) : navigate(-1)} className="p-2 -ml-2">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <h1 className="page-title">New Booking</h1>
+        <BilingualText
+          en="New Booking"
+          od="ନୂତନ ବୁକିଂ"
+          className="page-title"
+          enClassName=""
+          odClassName="text-xs text-gray-500 font-normal"
+        />
       </div>
 
       {/* Progress Steps */}
@@ -234,12 +241,13 @@ export default function NewBookingPage() {
       {/* ========== STEP 1: BASIC DETAILS ========== */}
       {step === 1 && (
         <div className="card space-y-4">
-          <h2 className="font-semibold text-gray-700 flex items-center gap-2">
-            <User className="w-5 h-5 text-primary-600" /> Basic Details
-          </h2>
+          <div className="flex items-start gap-2">
+            <User className="w-5 h-5 text-primary-600 mt-1" />
+            <BilingualText en="Basic Details" od="ମୂଳ ସୂଚନା" className="font-semibold text-gray-700" odClassName="text-xs text-gray-500 mt-0.5" />
+          </div>
           
           <div>
-            <label className="label">Guest Name *</label>
+            <BilingualLabel en="Guest Name" od="ଅତିଥିଙ୍କ ନାମ" required />
             <input
               className="input-field"
               placeholder="Enter full name"
@@ -250,7 +258,7 @@ export default function NewBookingPage() {
           </div>
           
           <div>
-            <label className="label">Mobile Number *</label>
+            <BilingualLabel en="Mobile Number" od="ମୋବାଇଲ୍ ନମ୍ବର" required />
             <input
               className="input-field"
               type="tel"
@@ -265,7 +273,7 @@ export default function NewBookingPage() {
           </div>
           
           <div>
-            <label className="label">Email (Optional)</label>
+            <BilingualLabel en="Email (Optional)" od="ଇମେଲ୍ (ଇଚ୍ଛାନୁସାରେ)" />
             <input
               className="input-field"
               type="email"
@@ -280,12 +288,13 @@ export default function NewBookingPage() {
       {/* ========== STEP 2: ADDRESS DETAILS ========== */}
       {step === 2 && (
         <div className="card space-y-4">
-          <h2 className="font-semibold text-gray-700 flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-primary-600" /> Address Details
-          </h2>
+          <div className="flex items-start gap-2">
+            <MapPin className="w-5 h-5 text-primary-600 mt-1" />
+            <BilingualText en="Address Details" od="ଠିକଣା ସୂଚନା" className="font-semibold text-gray-700" odClassName="text-xs text-gray-500 mt-0.5" />
+          </div>
           
           <div>
-            <label className="label">Address Line 1 *</label>
+            <BilingualLabel en="Address Line 1" od="ଠିକଣା ଲାଇନ୍ ୧" required />
             <input
               className="input-field"
               placeholder="House/Flat No., Street, Area"
@@ -296,7 +305,7 @@ export default function NewBookingPage() {
           </div>
           
           <div>
-            <label className="label">Country</label>
+            <BilingualLabel en="Country" od="ଦେଶ" />
             <select
               className="input-field"
               value={form.country}
@@ -309,7 +318,7 @@ export default function NewBookingPage() {
           </div>
           
           <div>
-            <label className="label">State</label>
+            <BilingualLabel en="State" od="ରାଜ୍ୟ" />
             <select
               className="input-field"
               value={form.state}
@@ -325,9 +334,7 @@ export default function NewBookingPage() {
           </div>
           
           <div>
-            <label className="label">
-              District {form.state === 'Odisha' ? '*' : ''}
-            </label>
+            <BilingualLabel en={`District${form.state === 'Odisha' ? ' *' : ''}`} od="ଜିଲ୍ଲା" />
             {form.state === 'Odisha' ? (
               <select
                 className="input-field"
@@ -357,12 +364,13 @@ export default function NewBookingPage() {
       {/* ========== STEP 3: GUEST DETAILS ========== */}
       {step === 3 && (
         <div className="card space-y-4">
-          <h2 className="font-semibold text-gray-700 flex items-center gap-2">
-            <Users className="w-5 h-5 text-primary-600" /> Guest Details
-          </h2>
+          <div className="flex items-start gap-2">
+            <Users className="w-5 h-5 text-primary-600 mt-1" />
+            <BilingualText en="Guest Details" od="ଅତିଥି ସୂଚନା" className="font-semibold text-gray-700" odClassName="text-xs text-gray-500 mt-0.5" />
+          </div>
           
           <div>
-            <label className="label">Total Guests</label>
+            <BilingualLabel en="Total Guests" od="ମୋଟ ଅତିଥି" />
             <div className="flex items-center gap-4">
               <button
                 onClick={() => updateForm('totalGuests', Math.max(1, form.totalGuests - 1))}
@@ -378,7 +386,7 @@ export default function NewBookingPage() {
           
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="label">Adults *</label>
+              <BilingualLabel en="Adults" od="ବୟସ୍କ" required />
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => updateForm('adults', Math.max(1, form.adults - 1))}
@@ -393,7 +401,7 @@ export default function NewBookingPage() {
             </div>
             
             <div>
-              <label className="label">Children</label>
+              <BilingualLabel en="Children" od="ଶିଶୁ" />
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => updateForm('children', Math.max(0, form.children - 1))}
@@ -416,6 +424,7 @@ export default function NewBookingPage() {
           
           <div className="bg-blue-50 p-3 rounded-xl text-sm text-blue-700">
             <strong>Summary:</strong> {form.adults} Adult{form.adults > 1 ? 's' : ''}{form.children > 0 ? `, ${form.children} Child${form.children > 1 ? 'ren' : ''}` : ''}
+            <span className="block text-xs mt-1">ସାରାଂଶ: {form.adults} ବୟସ୍କ{form.children > 0 ? `, ${form.children} ଶିଶୁ` : ''}</span>
           </div>
         </div>
       )}
@@ -424,13 +433,14 @@ export default function NewBookingPage() {
       {step === 4 && (
         <div className="space-y-4">
           <div className="card space-y-3">
-            <h2 className="font-semibold text-gray-700 flex items-center gap-2">
-              <BedDouble className="w-5 h-5 text-primary-600" /> Select Room
-            </h2>
+            <div className="flex items-start gap-2">
+              <BedDouble className="w-5 h-5 text-primary-600 mt-1" />
+              <BilingualText en="Select Room" od="କକ୍ଷ ଚୟନ କରନ୍ତୁ" className="font-semibold text-gray-700" odClassName="text-xs text-gray-500 mt-0.5" />
+            </div>
             
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label">Check-in Date</label>
+                <BilingualLabel en="Check-in Date" od="ଚେକ୍-ଇନ୍ ତାରିଖ" />
                 <input
                   type="date"
                   className="input-field"
@@ -439,7 +449,7 @@ export default function NewBookingPage() {
                 />
               </div>
               <div>
-                <label className="label">Check-out Date</label>
+                <BilingualLabel en="Check-out Date" od="ଚେକ୍-ଆଉଟ୍ ତାରିଖ" />
                 <input
                   type="date"
                   className="input-field"
@@ -451,7 +461,7 @@ export default function NewBookingPage() {
             </div>
           </div>
           
-          <h3 className="font-medium text-gray-600 text-sm">Available Rooms</h3>
+          <BilingualText en="Available Rooms" od="ଉପଲବ୍ଧ କକ୍ଷ" className="font-medium text-gray-600 text-sm" odClassName="text-[11px] text-gray-500 mt-0.5" />
           
           {mockRooms.map((room) => (
             <button
@@ -491,13 +501,13 @@ export default function NewBookingPage() {
       {step === 5 && (
         <div className="space-y-4">
           <div className="card space-y-4">
-            <h2 className="font-semibold text-gray-700 flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-primary-600" /> Payment Details
-            </h2>
+            <div className="flex items-start gap-2">
+              <CreditCard className="w-5 h-5 text-primary-600 mt-1" />
+              <BilingualText en="Payment Details" od="ଦେୟ ସୂଚନା" className="font-semibold text-gray-700" odClassName="text-xs text-gray-500 mt-0.5" />
+            </div>
             
-            {/* Total Amount */}
             <div>
-              <label className="label">Total Amount (₹)</label>
+              <BilingualLabel en="Total Amount (₹)" od="ମୋଟ ରାଶି (₹)" />
               <input
                 type="number"
                 inputMode="numeric"
@@ -507,9 +517,8 @@ export default function NewBookingPage() {
               />
             </div>
             
-            {/* Discount */}
             <div>
-              <label className="label">Discount (₹)</label>
+              <BilingualLabel en="Discount (₹)" od="ଛୁଟ (₹)" />
               <input
                 type="number"
                 inputMode="numeric"
@@ -520,21 +529,19 @@ export default function NewBookingPage() {
               />
             </div>
             
-            {/* Final Amount - Read Only */}
             <div className="bg-gray-50 p-3 rounded-xl">
               <div className="flex justify-between items-center">
-                <span className="text-gray-600">Final Amount</span>
+                <span className="text-gray-600">Final Amount<span className="block text-[11px] text-gray-500">ଅନ୍ତିମ ରାଶି</span></span>
                 <span className="text-xl font-bold">₹{form.finalAmount.toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>
           
-          {/* Advance Payment */}
           <div className="card space-y-4">
-            <h3 className="font-semibold text-gray-700">Advance Payment</h3>
+            <BilingualText en="Advance Payment" od="ଅଗ୍ରିମ ଦେୟ" className="font-semibold text-gray-700" odClassName="text-xs text-gray-500 mt-0.5" />
             
             <div>
-              <label className="label">Advance Paid (₹)</label>
+              <BilingualLabel en="Advance Paid (₹)" od="ଅଗ୍ରିମ ଦିଆଯାଇଥିବା ରାଶି (₹)" />
               <input
                 type="number"
                 inputMode="numeric"
@@ -547,7 +554,7 @@ export default function NewBookingPage() {
             
             {form.advancePaid > 0 && (
               <div>
-                <label className="label">Payment Mode</label>
+                <BilingualLabel en="Payment Mode" od="ଦେୟ ପ୍ରକାର" />
                 <div className="grid grid-cols-3 gap-2">
                   {PAYMENT_METHODS.slice(0, 3).map((method) => (
                     <button
@@ -567,30 +574,29 @@ export default function NewBookingPage() {
             )}
           </div>
           
-          {/* Payment Summary */}
           <div className="card bg-gradient-to-br from-gray-50 to-gray-100">
-            <h3 className="font-semibold text-gray-700 mb-3">Payment Summary</h3>
+            <BilingualText en="Payment Summary" od="ଦେୟ ସାରାଂଶ" className="font-semibold text-gray-700 mb-3" odClassName="text-xs text-gray-500 mt-0.5" />
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-500">Total Amount</span>
+                <span className="text-gray-500">Total Amount<span className="block text-[11px] text-gray-400">ମୋଟ ରାଶି</span></span>
                 <span>₹{form.totalAmount.toLocaleString('en-IN')}</span>
               </div>
               {form.discount > 0 && (
                 <div className="flex justify-between text-green-600">
-                  <span>Discount</span>
+                  <span>Discount<span className="block text-[11px] text-green-500">ଛୁଟ</span></span>
                   <span>- ₹{form.discount.toLocaleString('en-IN')}</span>
                 </div>
               )}
               <div className="flex justify-between font-semibold border-t pt-2">
-                <span>Final Amount</span>
+                <span>Final Amount<span className="block text-[11px] text-gray-500">ଅନ୍ତିମ ରାଶି</span></span>
                 <span>₹{form.finalAmount.toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between text-green-600">
-                <span>Advance Paid</span>
+                <span>Advance Paid<span className="block text-[11px] text-green-500">ଅଗ୍ରିମ ଦେୟ</span></span>
                 <span>₹{form.advancePaid.toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between font-bold text-lg border-t pt-2">
-                <span>Remaining</span>
+                <span>Remaining<span className="block text-[11px] text-gray-500">ଅବଶିଷ୍ଟ</span></span>
                 <span className={form.remainingAmount > 0 ? 'text-red-600' : 'text-green-600'}>
                   ₹{form.remainingAmount.toLocaleString('en-IN')}
                 </span>
@@ -604,10 +610,9 @@ export default function NewBookingPage() {
             </div>
           </div>
           
-          {/* Optional: Photo & ID */}
           <div className="card space-y-3">
-            <h3 className="font-semibold text-gray-700">Photo & ID (Optional)</h3>
-            <p className="text-xs text-gray-500">Can be done during check-in</p>
+            <BilingualText en="Photo & ID (Optional)" od="ଫଟୋ ଏବଂ ପରିଚୟପତ୍ର (ଇଚ୍ଛାନୁସାରେ)" className="font-semibold text-gray-700" odClassName="text-xs text-gray-500 mt-0.5" />
+            <p className="text-xs text-gray-500">Can be done during check-in<span className="block text-[11px] mt-0.5">ଚେକ୍-ଇନ୍ ସମୟରେ କରିପାରିବେ</span></p>
             
             <div className="flex gap-3">
               {form.photoPreview ? (
@@ -650,9 +655,8 @@ export default function NewBookingPage() {
             </div>
           </div>
           
-          {/* Notes */}
           <div className="card">
-            <label className="label">Notes (Optional)</label>
+            <BilingualLabel en="Notes (Optional)" od="ଟିପ୍ପଣୀ (ଇଚ୍ଛାନୁସାରେ)" />
             <textarea
               className="input-field"
               rows={2}
@@ -662,40 +666,39 @@ export default function NewBookingPage() {
             />
           </div>
           
-          {/* Booking Summary */}
           <div className="card bg-primary-50 border border-primary-200">
-            <h3 className="font-semibold text-primary-800 mb-3">📋 Booking Summary</h3>
+            <BilingualText en="📋 Booking Summary" od="ବୁକିଂ ସାରାଂଶ" className="font-semibold text-primary-800 mb-3" odClassName="text-xs text-primary-700 mt-0.5" />
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-600">Guest</span>
+                <span className="text-gray-600">Guest<span className="block text-[11px] text-gray-500">ଅତିଥି</span></span>
                 <span className="font-medium">{form.guestName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">Mobile</span>
+                <span className="text-gray-600">Mobile<span className="block text-[11px] text-gray-500">ମୋବାଇଲ୍</span></span>
                 <span className="font-medium">{form.phone}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">Address</span>
+                <span className="text-gray-600">Address<span className="block text-[11px] text-gray-500">ଠିକଣା</span></span>
                 <span className="font-medium text-right max-w-[60%]">
                   {form.addressLine1}, {form.district}, {form.state}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">Room</span>
+                <span className="text-gray-600">Room<span className="block text-[11px] text-gray-500">କକ୍ଷ</span></span>
                 <span className="font-medium">
                   {form.selectedRoom ? `${form.selectedRoom.number} (${form.selectedRoom.type})` : '-'}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">Guests</span>
+                <span className="text-gray-600">Guests<span className="block text-[11px] text-gray-500">ଅତିଥିମାନେ</span></span>
                 <span className="font-medium">{form.adults} Adults, {form.children} Children</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">Check-in</span>
+                <span className="text-gray-600">Check-in<span className="block text-[11px] text-gray-500">ଚେକ୍-ଇନ୍</span></span>
                 <span className="font-medium">{form.checkIn}</span>
               </div>
               <div className="flex justify-between pt-2 border-t border-primary-200">
-                <span className="text-gray-600">To Pay</span>
+                <span className="text-gray-600">To Pay<span className="block text-[11px] text-gray-500">ଦେବାକୁ ବାକି</span></span>
                 <span className="font-bold text-lg text-primary-700">
                   ₹{form.remainingAmount.toLocaleString('en-IN')}
                 </span>
@@ -709,7 +712,7 @@ export default function NewBookingPage() {
       <div className="flex gap-3 pt-2 sticky bottom-0 bg-gray-50 pb-4 -mx-4 px-4">
         {step > 1 && (
           <button onClick={() => setStep(step - 1)} className="btn-secondary flex-1">
-            <ArrowLeft className="w-5 h-5" /> Back
+            <ArrowLeft className="w-5 h-5" /> <BilingualInline en="Back" od="ପଛକୁ" />
           </button>
         )}
         {step < 5 ? (
@@ -718,7 +721,7 @@ export default function NewBookingPage() {
             disabled={!canProceed()}
             className="btn-primary flex-1"
           >
-            Next <ArrowRight className="w-5 h-5" />
+            <BilingualInline en="Next" od="ପରବର୍ତ୍ତୀ" /> <ArrowRight className="w-5 h-5" />
           </button>
         ) : (
           <button 
@@ -729,7 +732,7 @@ export default function NewBookingPage() {
             {loading ? (
               <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
             ) : (
-              <><Check className="w-5 h-5" /> Confirm Booking</>
+              <><Check className="w-5 h-5" /> <BilingualInline en="Confirm Booking" od="ବୁକିଂ ନିଶ୍ଚିତ କରନ୍ତୁ" /></>
             )}
           </button>
         )}

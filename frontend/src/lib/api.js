@@ -33,7 +33,6 @@ export default api;
 // Auth
 export const authAPI = {
   login: (data) => api.post('/auth/login', data),
-  customerLogin: (data) => api.post('/auth/customer-login', data),
   me: () => api.get('/auth/me'),
   changePassword: (data) => api.put('/auth/change-password', data),
 };

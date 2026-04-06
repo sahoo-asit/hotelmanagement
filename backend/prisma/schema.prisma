@@ -45,6 +45,7 @@ enum PaymentMethod {
 model User {
   id        String   @id @default(uuid())
   name      String
+  username  String   @unique
   phone     String   @unique
   password  String
   role      Role     @default(MANAGER)
@@ -58,6 +59,7 @@ model User {
   auditLogs AuditLog[]
 
   @@index([hotelId])
+  @@index([username])
   @@index([phone])
 }
 

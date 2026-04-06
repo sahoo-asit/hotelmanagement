@@ -9,12 +9,14 @@ const router = Router();
 // Login
 router.post('/login', async (req, res, next) => {
   try {
-    const { phone, password } = req.body;
-    if (!phone || !password) {
-      return res.status(400).json({ message: 'Phone and password required' });
+    const { identifier, password } = req.body;
+    if (!identifier || !password) {
+      return res.status(400).json({ message: 'Username/mobile and password required' });
     }
-    const user = await prisma.user.findUnique({
-      where: { phone },
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [{ username: identifier }, { phone: identifier }],
+      },
       include: { hotel: { select: { id: true, name: true, slug: true } } },
     });
     if (!user || !user.active) {
@@ -34,60 +36,11 @@ router.post('/login', async (req, res, next) => {
       user: {
         id: user.id,
         name: user.name,
+        username: user.username,
         phone: user.phone,
         role: user.role,
         hotelId: user.hotelId,
         hotel: user.hotel,
-      },
-    });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// Customer login (no password, just phone + optional name)
-router.post('/customer-login', async (req, res, next) => {
-  try {
-    const { phone, name } = req.body;
-    if (!phone || phone.length !== 10) {
-      return res.status(400).json({ message: 'Valid 10-digit phone required' });
-    }
-
-    // Get default hotel (first hotel in system)
-    const hotel = await prisma.hotel.findFirst();
-    if (!hotel) {
-      return res.status(500).json({ message: 'Hotel not configured' });
-    }
-
-    // Find existing guest by phone
-    let guest = await prisma.guest.findFirst({
-      where: { phone, hotelId: hotel.id },
-    });
-
-    if (!guest) {
-      // New guest - need name
-      if (!name) {
-        return res.json({ isNew: true, user: null });
-      }
-      // Create new guest
-      guest = await prisma.guest.create({
-        data: {
-          name,
-          phone,
-          hotelId: hotel.id,
-        },
-      });
-    }
-
-    // Return guest info (no JWT for customers)
-    res.json({
-      isNew: false,
-      user: {
-        id: guest.id,
-        name: guest.name,
-        phone: guest.phone,
-        role: 'CUSTOMER',
-        isCustomer: true,
       },
     });
   } catch (err) {
@@ -100,7 +53,7 @@ router.get('/me', authenticate, async (req, res, next) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.user.id },
-      select: { id: true, name: true, phone: true, role: true, hotelId: true, hotel: { select: { id: true, name: true, slug: true } } },
+      select: { id: true, name: true, username: true, phone: true, role: true, hotelId: true, hotel: { select: { id: true, name: true, slug: true } } },
     });
     res.json({ user });
   } catch (err) {
@@ -111,6 +64,9 @@ router.get('/me', authenticate, async (req, res, next) => {
 // Change password
 router.put('/change-password', authenticate, async (req, res, next) => {
   try {
+    if (req.user.role === 'MANAGER') {
+      return res.status(403).json({ message: 'Managers are not allowed to change passwords' });
+    }
     const { currentPassword, newPassword } = req.body;
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     const valid = await bcrypt.compare(currentPassword, user.password);

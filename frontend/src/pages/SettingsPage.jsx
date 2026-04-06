@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Hotel, CreditCard, ToggleLeft, ToggleRight, Save, Key } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { authAPI } from '../lib/api';
 import toast from 'react-hot-toast';
 
 export default function SettingsPage() {
-  const { user, isAdmin } = useAuth();
+  const { isAdmin, isManager } = useAuth();
   const [hotelName, setHotelName] = useState('My Hotel');
   const [upiId, setUpiId] = useState('hotel@upi');
   const [features, setFeatures] = useState({
@@ -28,11 +29,23 @@ export default function SettingsPage() {
     toast.success('UPI ID updated ✅');
   };
 
-  const handleChangePassword = () => {
+  const handleChangePassword = async () => {
+    if (isManager) {
+      toast.error('Managers are not allowed to change passwords');
+      return;
+    }
     if (!passwordForm.current || !passwordForm.newPass) { toast.error('Fill all fields'); return; }
     if (passwordForm.newPass !== passwordForm.confirm) { toast.error('Passwords do not match'); return; }
-    toast.success('Password changed ✅');
-    setPasswordForm({ current: '', newPass: '', confirm: '' });
+    try {
+      await authAPI.changePassword({
+        currentPassword: passwordForm.current,
+        newPassword: passwordForm.newPass,
+      });
+      toast.success('Password changed ✅');
+      setPasswordForm({ current: '', newPass: '', confirm: '' });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to change password');
+    }
   };
 
   return (
@@ -100,21 +113,27 @@ export default function SettingsPage() {
           <Key className="w-5 h-5 text-orange-600" />
           <h2 className="font-semibold">Change Password</h2>
         </div>
-        <div>
-          <label className="label">Current Password</label>
-          <input className="input-field" type="password" value={passwordForm.current} onChange={(e) => setPasswordForm({ ...passwordForm, current: e.target.value })} />
-        </div>
-        <div>
-          <label className="label">New Password</label>
-          <input className="input-field" type="password" value={passwordForm.newPass} onChange={(e) => setPasswordForm({ ...passwordForm, newPass: e.target.value })} />
-        </div>
-        <div>
-          <label className="label">Confirm New Password</label>
-          <input className="input-field" type="password" value={passwordForm.confirm} onChange={(e) => setPasswordForm({ ...passwordForm, confirm: e.target.value })} />
-        </div>
-        <button onClick={handleChangePassword} className="btn-primary">
-          <Key className="w-5 h-5" /> Update Password
-        </button>
+        {isManager ? (
+          <p className="text-sm text-gray-500">Managers cannot change passwords. Ask admin to update your username or password.</p>
+        ) : (
+          <>
+            <div>
+              <label className="label">Current Password</label>
+              <input className="input-field" type="password" value={passwordForm.current} onChange={(e) => setPasswordForm({ ...passwordForm, current: e.target.value })} />
+            </div>
+            <div>
+              <label className="label">New Password</label>
+              <input className="input-field" type="password" value={passwordForm.newPass} onChange={(e) => setPasswordForm({ ...passwordForm, newPass: e.target.value })} />
+            </div>
+            <div>
+              <label className="label">Confirm New Password</label>
+              <input className="input-field" type="password" value={passwordForm.confirm} onChange={(e) => setPasswordForm({ ...passwordForm, confirm: e.target.value })} />
+            </div>
+            <button onClick={handleChangePassword} className="btn-primary">
+              <Key className="w-5 h-5" /> Update Password
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

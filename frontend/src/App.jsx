@@ -16,7 +16,6 @@ import SettingsPage from './pages/SettingsPage';
 import UsersPage from './pages/UsersPage';
 import PublicHomePage from './pages/public/PublicHomePage';
 import PublicRoomsPage from './pages/public/PublicRoomsPage';
-import PublicBookingPage from './pages/public/PublicBookingPage';
 import LoadingScreen from './components/ui/LoadingScreen';
 
 function ProtectedRoute({ children, allowedRoles }) {
@@ -36,7 +35,7 @@ export default function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<PublicHomePage />} />
         <Route path="/our-rooms" element={<PublicRoomsPage />} />
-        <Route path="/book" element={<PublicBookingPage />} />
+        <Route path="/book" element={<Navigate to="/login" replace />} />
       </Route>
 
       {/* Auth */}

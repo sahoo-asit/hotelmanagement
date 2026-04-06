@@ -12,7 +12,7 @@ router.get('/', async (req, res, next) => {
   try {
     const users = await prisma.user.findMany({
       where: { hotelId: req.user.hotelId },
-      select: { id: true, name: true, phone: true, role: true, active: true, createdAt: true },
+      select: { id: true, name: true, username: true, phone: true, role: true, active: true, createdAt: true },
       orderBy: { createdAt: 'desc' },
     });
     res.json(users);
@@ -22,18 +22,18 @@ router.get('/', async (req, res, next) => {
 // Create user
 router.post('/', async (req, res, next) => {
   try {
-    const { name, phone, password, role } = req.body;
-    if (!name || !phone || !password) {
-      return res.status(400).json({ message: 'Name, phone, and password required' });
+    const { name, username, phone, password, role } = req.body;
+    if (!name || !username || !phone || !password) {
+      return res.status(400).json({ message: 'Name, username, phone, and password required' });
     }
-    const existing = await prisma.user.findUnique({ where: { phone } });
+    const existing = await prisma.user.findFirst({ where: { OR: [{ phone }, { username }] } });
     if (existing) {
-      return res.status(400).json({ message: 'Phone number already registered' });
+      return res.status(400).json({ message: 'Username or phone number already registered' });
     }
     const hashed = await bcrypt.hash(password, 12);
     const user = await prisma.user.create({
-      data: { name, phone, password: hashed, role: role || 'MANAGER', hotelId: req.user.hotelId },
-      select: { id: true, name: true, phone: true, role: true, active: true },
+      data: { name, username, phone, password: hashed, role: role || 'MANAGER', hotelId: req.user.hotelId },
+      select: { id: true, name: true, username: true, phone: true, role: true, active: true },
     });
     res.status(201).json(user);
   } catch (err) { next(err); }
@@ -42,16 +42,22 @@ router.post('/', async (req, res, next) => {
 // Update user
 router.put('/:id', async (req, res, next) => {
   try {
-    const { name, phone, role, active } = req.body;
+    const { name, username, phone, role, active, password } = req.body;
+    const targetUser = await prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!targetUser || targetUser.hotelId !== req.user.hotelId) {
+      return res.status(404).json({ message: 'User not found' });
+    }
     const data = {};
     if (name) data.name = name;
+    if (username) data.username = username;
     if (phone) data.phone = phone;
     if (role) data.role = role;
     if (typeof active === 'boolean') data.active = active;
+    if (password) data.password = await bcrypt.hash(password, 12);
     const user = await prisma.user.update({
       where: { id: req.params.id },
       data,
-      select: { id: true, name: true, phone: true, role: true, active: true },
+      select: { id: true, name: true, username: true, phone: true, role: true, active: true },
     });
     res.json(user);
   } catch (err) { next(err); }

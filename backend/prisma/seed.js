@@ -8,63 +8,71 @@ async function main() {
 
   // Create hotel
   const hotel = await prisma.hotel.upsert({
-    where: { slug: 'my-hotel' },
-    update: {},
+    where: { slug: 'hotel-satkar' },
+    update: {
+      name: 'Hotel Satkar',
+      slug: 'hotel-satkar',
+      address: 'Nayagarh College Road, Infront of Rajeev Market, Nayagarh',
+      phone: '06753-252266',
+    },
     create: {
-      name: 'My Hotel',
-      slug: 'my-hotel',
-      address: 'Main Road, City, State - 000000',
-      phone: '9999999999',
+      name: 'Hotel Satkar',
+      slug: 'hotel-satkar',
+      address: 'Nayagarh College Road, Infront of Rajeev Market, Nayagarh',
+      phone: '06753-252266',
       upiId: 'hotel@upi',
       features: { bookings: true, payments: true, whatsapp: false, reports: true },
     },
   });
   console.log('Hotel created:', hotel.name);
 
-  // Create admin user (phone: 9000000001, password: admin123)
+  // Create admin user (username: admin, password: admin123)
   const adminPassword = await bcrypt.hash('admin123', 12);
   const admin = await prisma.user.upsert({
-    where: { phone: '9000000001' },
-    update: {},
+    where: { username: 'admin' },
+    update: { name: 'Admin User', phone: '9000000001', role: 'ADMIN', hotelId: hotel.id, active: true, password: adminPassword },
     create: {
       name: 'Admin User',
+      username: 'admin',
       phone: '9000000001',
       password: adminPassword,
       role: 'ADMIN',
       hotelId: hotel.id,
     },
   });
-  console.log('Admin created:', admin.name, '(phone: 9000000001, pass: admin123)');
+  console.log('Admin created: username=admin, password=admin123');
 
-  // Create owner user
+  // Create owner user (username: owner, password: owner123)
   const ownerPassword = await bcrypt.hash('owner123', 12);
   const owner = await prisma.user.upsert({
-    where: { phone: '9000000002' },
-    update: {},
+    where: { username: 'owner' },
+    update: { name: 'Hotel Owner', phone: '9000000002', role: 'OWNER', hotelId: hotel.id, active: true, password: ownerPassword },
     create: {
       name: 'Hotel Owner',
+      username: 'owner',
       phone: '9000000002',
       password: ownerPassword,
       role: 'OWNER',
       hotelId: hotel.id,
     },
   });
-  console.log('Owner created:', owner.name, '(phone: 9000000002, pass: owner123)');
+  console.log('Owner created: username=owner, password=owner123');
 
-  // Create manager user
+  // Create manager user (username: manager, password: manager123)
   const managerPassword = await bcrypt.hash('manager123', 12);
   const manager = await prisma.user.upsert({
-    where: { phone: '9000000003' },
-    update: {},
+    where: { username: 'manager' },
+    update: { name: 'Ramesh Manager', phone: '9000000003', role: 'MANAGER', hotelId: hotel.id, active: true, password: managerPassword },
     create: {
       name: 'Ramesh Manager',
+      username: 'manager',
       phone: '9000000003',
       password: managerPassword,
       role: 'MANAGER',
       hotelId: hotel.id,
     },
   });
-  console.log('Manager created:', manager.name, '(phone: 9000000003, pass: manager123)');
+  console.log('Manager created: username=manager, password=manager123');
 
   // Create room types
   const standard = await prisma.roomType.create({
@@ -142,7 +150,11 @@ async function main() {
   console.log(`${serviceTypes.length} service types created`);
 
   console.log('\n✅ Seed complete!');
-  console.log('\nLogin credentials:');
+  console.log('\nLogin credentials (Staff Only):');
+  console.log('  Admin:   admin / admin123');
+  console.log('  Owner:   owner / owner123');
+  console.log('  Manager: manager / manager123');
+  console.log('\nOr use mobile number as username:');
   console.log('  Admin:   9000000001 / admin123');
   console.log('  Owner:   9000000002 / owner123');
   console.log('  Manager: 9000000003 / manager123');
