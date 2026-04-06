@@ -1,0 +1,263 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OWNER
+  MANAGER
+}
+
+enum BookingStatus {
+  ENQUIRY
+  BOOKED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+enum RoomStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  PARTIAL
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+  BANK_TRANSFER
+  OTHER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String   @unique
+  password  String
+  role      Role     @default(MANAGER)
+  active    Boolean  @default(true)
+  hotelId   String
+  hotel     Hotel    @relation(fields: [hotelId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings  Booking[]
+  auditLogs AuditLog[]
+
+  @@index([hotelId])
+  @@index([phone])
+}
+
+model Hotel {
+  id           String   @id @default(uuid())
+  name         String
+  slug         String   @unique
+  address      String?
+  phone        String?
+  email        String?
+  upiId        String?
+  logoUrl      String?
+  features     Json     @default("{\"bookings\":true,\"payments\":true,\"whatsapp\":false,\"reports\":true}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  users        User[]
+  rooms        Room[]
+  roomTypes    RoomType[]
+  bookings     Booking[]
+  guests       Guest[]
+  services     ServiceType[]
+  expenses     Expense[]
+  auditLogs    AuditLog[]
+}
+
+model RoomType {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  basePrice   Float
+  maxGuests   Int      @default(2)
+  amenities   Json     @default("[]")
+  hotelId     String
+  hotel       Hotel    @relation(fields: [hotelId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  rooms       Room[]
+
+  @@index([hotelId])
+}
+
+model Room {
+  id         String     @id @default(uuid())
+  number     String
+  floor      Int        @default(1)
+  status     RoomStatus @default(AVAILABLE)
+  roomTypeId String
+  roomType   RoomType   @relation(fields: [roomTypeId], references: [id])
+  hotelId    String
+  hotel      Hotel      @relation(fields: [hotelId], references: [id])
+  notes      String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  bookings   Booking[]
+
+  @@unique([number, hotelId])
+  @@index([hotelId])
+  @@index([status])
+}
+
+model Guest {
+  id           String   @id @default(uuid())
+  name         String
+  phone        String
+  email        String?
+  addressLine1 String?
+  state        String   @default("Odisha")
+  district     String?
+  country      String   @default("India")
+  idType       String?
+  idNumber     String?
+  idProofUrl   String?
+  photoUrl     String?
+  hotelId      String
+  hotel        Hotel    @relation(fields: [hotelId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  bookings     Booking[]
+
+  @@index([hotelId])
+  @@index([phone])
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  bookingNumber   String        @unique
+  status          BookingStatus @default(BOOKED)
+  checkInDate     DateTime?
+  checkOutDate    DateTime?
+  actualCheckIn   DateTime?
+  actualCheckOut  DateTime?
+  totalGuests     Int           @default(1)
+  adults          Int           @default(1)
+  children        Int           @default(0)
+  roomRate        Float
+  totalAmount     Float         @default(0)
+  discount        Float         @default(0)
+  finalAmount     Float         @default(0)
+  advancePaid     Float         @default(0)
+  remainingAmount Float         @default(0)
+  paymentMethod   PaymentMethod?
+  notes           String?
+  source          String        @default("WALK_IN")
+
+  guestId       String
+  guest         Guest         @relation(fields: [guestId], references: [id])
+  roomId        String
+  room          Room          @relation(fields: [roomId], references: [id])
+  hotelId       String
+  hotel         Hotel         @relation(fields: [hotelId], references: [id])
+  createdById   String
+  createdBy     User          @relation(fields: [createdById], references: [id])
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  payments      Payment[]
+  bookingServices BookingService[]
+
+  @@index([hotelId])
+  @@index([status])
+  @@index([guestId])
+  @@index([roomId])
+}
+
+model ServiceType {
+  id          String   @id @default(uuid())
+  name        String
+  icon        String?
+  defaultPrice Float
+  hotelId     String
+  hotel       Hotel    @relation(fields: [hotelId], references: [id])
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  bookingServices BookingService[]
+
+  @@index([hotelId])
+}
+
+model BookingService {
+  id            String      @id @default(uuid())
+  amount        Float
+  quantity      Int         @default(1)
+  notes         String?
+  bookingId     String
+  booking       Booking     @relation(fields: [bookingId], references: [id])
+  serviceTypeId String?
+  serviceType   ServiceType? @relation(fields: [serviceTypeId], references: [id])
+  serviceName   String
+  createdAt     DateTime    @default(now())
+
+  @@index([bookingId])
+}
+
+model Payment {
+  id          String        @id @default(uuid())
+  amount      Float
+  method      PaymentMethod @default(CASH)
+  status      PaymentStatus @default(PAID)
+  reference   String?
+  notes       String?
+  bookingId   String
+  booking     Booking       @relation(fields: [bookingId], references: [id])
+  createdAt   DateTime      @default(now())
+
+  @@index([bookingId])
+}
+
+model Expense {
+  id          String   @id @default(uuid())
+  category    String
+  description String?
+  amount      Float
+  date        DateTime @default(now())
+  hotelId     String
+  hotel       Hotel    @relation(fields: [hotelId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@index([hotelId])
+  @@index([date])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  hotelId   String
+  hotel     Hotel    @relation(fields: [hotelId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([hotelId])
+  @@index([userId])
+  @@index([createdAt])
+}
